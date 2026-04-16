@@ -8,6 +8,7 @@ This directory holds reusable Codex CLI customizations that work across projects
 - `codex-supervisor-prompt.txt`: startup instructions for supervisor sessions
 - `codex-worker-prompt.txt`: standard prompt for delegated worker sessions
 - `codex-worker-result-schema.json`: structured output schema for worker sessions
+- `spawn-worker.sh`: helper script for launching a worker with the standard prompt and schema
 - `install.sh`: adds a `source` line to `~/.bashrc`
 
 ## Install
@@ -34,16 +35,22 @@ codexs
 
 ## Launch A Worker
 
-From a supervisor session, use `codex exec` directly. A typical pattern is:
+From a supervisor session, prefer the worker helper:
 
 ```bash
-codex exec \
-  --cd "$PWD" \
-  --json \
-  --output-schema /home/joshua/codex-customizations/codex-worker-result-schema.json \
-  "$(cat /home/joshua/codex-customizations/codex-worker-prompt.txt)
-
-Task: <specific task here>"
+/home/joshua/codex-customizations/spawn-worker.sh \
+  --cwd "$PWD" \
+  --task "Implement <specific task here>"
 ```
 
-Use `--ephemeral` if you do not want the worker session persisted. Use a separate worktree only when the supervisor judges that isolation is worth it.
+Optional flags:
+
+```bash
+/home/joshua/codex-customizations/spawn-worker.sh \
+  --cwd "$PWD" \
+  --ephemeral \
+  --output .codex-worker-result.json \
+  --task "Implement <specific task here>"
+```
+
+The helper passes the standard worker prompt automatically and attaches the worker result schema when it is available. Use a separate worktree only when the supervisor judges that isolation is worth it.
