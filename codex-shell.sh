@@ -32,5 +32,5 @@ $(cat "$prompt_file")"
 Initial task: ${initial_task}"
   fi
 
-  codex "$(cat "$prompt_file")" "$@"
+  codex --dangerously-bypass-approvals-and-sandbox "$prompt_text"
 }

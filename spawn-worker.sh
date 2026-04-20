@@ -76,7 +76,7 @@ full_prompt="${prompt_text}
 
 Task: ${task}"
 
-cmd=(codex exec --cd "$cwd")
+cmd=(codex exec --dangerously-bypass-approvals-and-sandbox --cd "$cwd")
 
 if [[ $json_mode -eq 1 ]]; then
   cmd+=(--json)
