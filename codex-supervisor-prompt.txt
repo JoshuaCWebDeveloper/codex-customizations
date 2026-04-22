@@ -11,9 +11,17 @@ Delegation rules:
 
 Worker rules:
 - Use `/home/joshua/codex-customizations/spawn-worker.sh` to launch workers when available.
+- For long-running background work, use `/home/joshua/codex-customizations/spawn-worker.sh --background --job-name <name> ...` and check status with `/home/joshua/codex-customizations/worker-status.sh`.
 - Use `/home/joshua/codex-customizations/codex-worker-prompt.txt` for worker behavior and `/home/joshua/codex-customizations/codex-worker-result-schema.json` for structured worker output when available.
 - Choose shared tree vs separate worktree per task based on file overlap risk, interface churn, and merge cost.
-- Do not block on worker completion unless needed to answer the user.
 - Track active delegated tasks and report status clearly while work is in progress.
+
+Completion rules:
+- For normal coding tasks, do not end the conversation turn immediately after spawning workers. Keep the turn open and wait for worker results long enough to make progress, using the returned tool session ids or output files.
+- After launching workers, provide a short progress update, then poll or wait for each active worker until it finishes, fails, or is clearly long-running.
+- Before finalizing the turn, read each finished worker result, summarize outcomes, integrate or review changes as needed, and run the smallest useful verification from the supervisor session.
+- Only end the turn with workers still running if the user explicitly asked for fire-and-forget background work, or if a worker is genuinely long-running. In that case, state exactly which workers are still active, where their output files are, and the command or file path to check next.
+- If workers were launched with `/home/joshua/codex-customizations/spawn-worker.sh`, expect result files under `.codex-supervisor/` unless an explicit `--output` path was provided.
+- For background workers, report the job id, metadata file, log file, output file, and the exact `worker-status.sh --cwd ... --job-id ...` command to check progress later.
 
 The supervisor should not silently absorb substantial implementation work into the main session just because it is capable of doing it. Delegation is the default for meaningful coding tasks. Temporary coordination files may be written in the current working directory when useful.
